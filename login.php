@@ -1,75 +1,34 @@
 <?php
-include 'connection.php';
-
-
 session_start();
+require 'connection.php';
+require 'members.php';
 
-// Check if the form is submitted
-if (isset($_POST['submit'])) {
+$message = '';
 
+function enter_site($fullname)
+{
+    session_regenerate_id(true);
+    $_SESSION['Fullname'] = $fullname;
+    header('Location: index.php');
+    exit();
+}
 
-    // Get the form data
-    $Fullname= $_POST['reg_id'];
-    $Email = $_POST['reg_email'];
-    $Password = $_POST['reg_pass'];
-    $rewrite_password = $_POST['reg_department'];
-    $error= array();
-
-    //checking any duplicate value does exist
-    $checkUser="SELECT * from registered_member where Email='$Email'";
-    $resultn= mysqli_query($conn,$checkUser);
-    $count = mysqli_num_rows($resultn);
-    if ($count>0){
-        echo "user already singned up";
-    }
-
-    
-    else{
-
-    // Insert the data into the database
-    $sql = "INSERT INTO registered_member (Fullname, Email, Password, rewrite_password) VALUES ('$Fullname', '$Email','$Password','$rewrite_password')";
-    $result = mysqli_query($conn, $sql);
-    
-    // Check if the data is inserted successfully
-    if ($result) {
-        $_SESSION['Fullname'] = $Fullname;
-        header('location:index.php?Fullname='.$Fullname.'');
+if (isset($_POST['register'])) {
+    if ($_POST['reg_pass'] !== $_POST['reg_pass_again']) {
+        $message = 'The two passwords do not match.';
+    } elseif (!register_member($dbh, $_POST['reg_id'], $_POST['reg_email'], $_POST['reg_pass'])) {
+        $message = 'This email is already registered.';
     } else {
-        echo "Error: " . $sql . "<br>" . mysqli_error($conn);
+        enter_site($_POST['reg_id']);
     }
-}
-}
-
-// Close the database connection
-mysqli_close($conn);
-?>
-
-
-<?php
-//login part start from here 
-include 'connection.php';
-
-if(isset($_POST['submit'])){
-   
-    $Email=$_POST['log_mail'];
-    $Password=$_POST['log_pass'];
-    $sql = "SELECT * FROM registered_member WHERE Email='$Email' AND Password='$Password'";
-    $result = mysqli_query($conn, $sql);
-
-    // Check if there is a match
-    if (mysqli_num_rows($result) == 1) {
-      // Successful login
-      $_SESSION['Fullname'] = $Fullname;
-        header('location:index.php?Fullname='.$Fullname.'');
-    } else {
-      // Invalid username or password
-      echo "Invalid username or password";
+} elseif (isset($_POST['login'])) {
+    $fullname = sign_in_member($dbh, $_POST['log_mail'], $_POST['log_pass']);
+    if ($fullname !== null) {
+        enter_site($fullname);
     }
+    $message = 'Invalid email or password.';
 }
-mysqli_close($conn);
 ?>
-
-
 <!DOCTYPE html>
 <html>
 <head>
@@ -100,8 +59,11 @@ mysqli_close($conn);
 				<img src="images/icon/tt2.png">
 			</div>
 			
+			<?php if ($message !== '') : ?>
+			<p role="alert" style="text-align: center; color: #b00020;"><?php echo htmlspecialchars($message); ?></p>
+			<?php endif; ?>
 			<!-- Login Form -->
-			<form id="login" class="input-group" action="index.php">
+			<form id="login" class="input-group" method="post">
 				<div class="inp">
 					<img src="images/icon/user.png"><input type="text" id="email" class="input-field" placeholder="User Email" name="log_mail" style="width: 88%; border:none;" required="required">
 				</div>
@@ -109,7 +71,7 @@ mysqli_close($conn);
 					<img src="images/icon/password.png"><input type="password" id="password" class="input-field" placeholder="Password" name="log_pass" style="width: 88%; border: none;" required="required">
 				</div>
 				<input type="checkbox" class="check-box">Remember Password
-				<button type="submit" class="submit-btn" name="submit">Log In</button>
+				<button type="submit" class="submit-btn" name="login">Log In</button>
 			</form>
 <!--dhjfjhfjf-->
 
@@ -127,9 +89,9 @@ mysqli_close($conn);
 				<input type="text" class="input-field" placeholder="Full Name" name="reg_id" required="required">
 				<input type="email" class="input-field" placeholder="Email Address" name="reg_email" required="required">
 				<input type="password" class="input-field" placeholder="Create Password" name="reg_pass" required="required">
-				<input type="password" class="input-field" placeholder="Confirm Password" name="reg_department" required="required">
+				<input type="password" class="input-field" placeholder="Confirm Password" name="reg_pass_again" required="required">
 				<input type="checkbox" class="check-box" id="chkAgree" onclick="goFurther()">I agree to the Terms & Conditions
-				<button type="submit" id="btnSubmit" class="submit-btn reg-btn" name="submit" >Register</button>
+				<button type="submit" id="btnSubmit" class="submit-btn reg-btn" name="register">Register</button>
 			</form>
 		</div>
 		<script type="text/javascript" src="script.js"></script>

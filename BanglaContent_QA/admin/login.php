@@ -1,20 +1,14 @@
 <?php
 session_start();
 include('includes/config.php');
+include('../includes/passwords.php');
 if (!empty($_SESSION['alogin'])) {
     header("location: index.php");
 } else {
     if (isset($_POST['login'])) {
         $email = $_POST['email'];
-        $password = md5($_POST['password']);
-        $sql = "SELECT email,password FROM admin WHERE email=:email and password=:password";
-        $query = $dbh->prepare($sql);
-        $query->bindParam(':email', $email, PDO::PARAM_STR);
-        $query->bindParam(':password', $password, PDO::PARAM_STR);
-        $query->execute();
-        $results = $query->fetchAll(PDO::FETCH_OBJ);
-
-        if ($query->rowCount() > 0) {
+        if (check_credentials($dbh, 'admin', $email, $_POST['password'])) {
+            session_regenerate_id(true);
             $_SESSION['alogin'] = $_POST['email'];
             echo "<script type='text/javascript'> document.location = 'index.php'; </script>";
         } else {
