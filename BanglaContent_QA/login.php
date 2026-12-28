@@ -2,22 +2,14 @@
 session_start();
 error_reporting(0);
 include('includes/config.php');
+include('includes/passwords.php');
 if (!empty($_SESSION['login'])) {
     header("location: index.php");
 } else {
     if (isset($_POST['login'])) {
         $email = $_POST['email'];
-        $password = md5($_POST['password']);
-        $status = 1;
-        $sql = "SELECT email,password FROM users WHERE email=:email AND password=:password AND status=:status";
-        $query = $dbh->prepare($sql);
-        $query->bindParam(':email', $email, PDO::PARAM_STR);
-        $query->bindParam(':password', $password, PDO::PARAM_STR);
-        $query->bindParam(':status', $status, PDO::PARAM_STR);
-        $query->execute();
-        $results = $query->fetchAll(PDO::FETCH_OBJ);
-
-        if ($query->rowCount() > 0) {
+        if (check_credentials($dbh, 'users', $email, $_POST['password'], true)) {
+            session_regenerate_id(true);
             $_SESSION['login'] = $_POST['email'];
             $currentpage = $_SESSION['redirectURL'];
             echo "<script type='text/javascript'> document.location = '$currentpage'; </script>";

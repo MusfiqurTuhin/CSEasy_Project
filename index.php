@@ -1,6 +1,6 @@
 <?php
        session_start();
-       $Fullname=$_GET['Fullname'];
+       $Fullname=$_SESSION['Fullname'] ?? null;
 ?>
 
 
@@ -50,7 +50,7 @@
             
             
             <?php if (isset($Fullname)) : ?>
-        <a class="get-started" href="#"><?php echo $Fullname; ?></a>
+        <a class="get-started" href="#"><?php echo htmlspecialchars($Fullname); ?></a>
         <a class="get-started" href="logout.php">Logout</a>
         <!-- Your blog content goes here for registered users -->
     <?php else : ?>

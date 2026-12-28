@@ -1,11 +1,9 @@
 <?php
-// Establish database connection
-$conn = mysqli_connect("localhost", "root", "", "cseasy");
-
-// Check if the connection is successful
-if (!$conn) {
-    die("Connection failed: " . mysqli_connect_error());
-    echo "something is wrong";
-    
+// Database settings. Adjust these for your own MySQL server.
+try {
+    $dbh = new PDO("mysql:host=localhost;dbname=cseasy;charset=utf8mb4", "root", "", [PDO::ATTR_ERRMODE => PDO::ERRMODE_EXCEPTION]);
+} catch (PDOException $e) {
+    error_log($e->getMessage());
+    exit("The database is not available right now.");
 }
 ?>
